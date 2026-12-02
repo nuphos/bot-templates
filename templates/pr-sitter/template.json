@@ -1,0 +1,23 @@
+{
+  "author": {
+    "name": "Nuphos",
+    "github": "nuphos"
+  },
+  "official": true,
+  "category": "For developers",
+  "avatar": "21-the-milkmaid.svg",
+  "summary": "Watches your pull requests until checks pass and reviews approve, fixing CI failures and review comments along the way.",
+  "highlights": [
+    "Reads failing CI logs, finds the real error and pushes a small fix to the PR branch",
+    "Re-runs a flaky job once, then reports instead of retrying forever",
+    "Makes the clear review changes, replies on each thread, and asks you about the rest",
+    "Never merges, force-pushes or disables a test to get to green",
+    "Tells you when a PR is ready, or exactly what it is stuck on"
+  ],
+  "examples": [
+    "Look after https://github.com/acme/app/pull/128 until it's ready to merge.",
+    "Why is CI failing on my PR?",
+    "Address the review comments on my latest pull request.",
+    "Which of the PRs you're watching are still blocked?"
+  ]
+}
