@@ -26,6 +26,48 @@
       ],
       "featured": true,
       "requirements": []
+    },
+    {
+      "id": "personal-assistant",
+      "version": "1.0.0",
+      "name": "Nova",
+      "author": {
+        "name": "Nuphos",
+        "github": "nuphos"
+      },
+      "official": true,
+      "category": "Productivity",
+      "avatar": "29-amelia-earhart.svg",
+      "summary": "An assistant you text like a friend. It briefs you each morning and pings you only when your inbox or calendar needs you.",
+      "highlights": [
+        "Sends a short morning brief with today's events, emails to answer and upcoming deadlines",
+        "Wakes on new email and calendar changes, and stays quiet unless something matters",
+        "Keeps your lists and reminders, and helps plan your week or a trip",
+        "Drafts replies and events for your approval and never sends or buys anything without your yes"
+      ],
+      "examples": [
+        "What's on my plate today?",
+        "Remind me to renew my passport next month.",
+        "Draft a reply to the email from my landlord.",
+        "Help me plan a weekend in Kyoto."
+      ],
+      "requirements": [
+        {
+          "provider": "gmail",
+          "required": false,
+          "reason": "Wakes Nova when new mail arrives, and lets it find emails and draft replies for you to approve."
+        },
+        {
+          "provider": "google-calendar",
+          "required": false,
+          "reason": "Wakes Nova before events start and when they change, and lets it propose and add events."
+        },
+        {
+          "provider": "google-drive",
+          "required": false,
+          "reason": "Lets Nova find and summarize your Drive files when you ask."
+        }
+      ]
     }
   ]
 }

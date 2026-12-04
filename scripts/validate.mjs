@@ -12,6 +12,8 @@ const WRITE = process.argv.includes('--write');
 
 const KEY = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const SEMVER = /^\d+\.\d+\.\d+$/;
+// <provider>.<event>, such as gmail.new_message or google-calendar.event_updated.
+const EVENT = /^[a-z0-9]+(?:-[a-z0-9]+)*\.[a-z0-9]+(?:_[a-z0-9]+)*$/;
 const AVATARS = new Set([
   '01-vermeer-girl.svg', '02-leonardo.svg', '03-mona-lisa.svg', '04-venus.svg', '05-rembrandt.svg',
   '06-beethoven.svg', '07-ada.svg', '08-socrates.svg', '09-frida.svg', '10-van-gogh.svg',
@@ -45,9 +47,9 @@ function check(id, condition, message) {
 
 const isString = (value, min, max) =>
   typeof value === 'string' && value.trim().length >= min && value.length <= max;
+const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 const onlyKeys = (object, allowed) =>
-  object && typeof object === 'object' && !Array.isArray(object) &&
-  Object.keys(object).every((key) => allowed.includes(key));
+  isObject(object) && Object.keys(object).every((key) => allowed.includes(key));
 const isTimeZone = (value) => {
   try {
     new Intl.DateTimeFormat('en', { timeZone: value }).format();
@@ -86,8 +88,28 @@ function validateSchedule(id, routine) {
         schedule.seconds >= 180 && schedule.seconds <= 365 * 86400,
       `${where} interval must be 180 seconds to one year`,
     );
+  } else if (schedule?.kind === 'event') {
+    // An email or calendar event of the owner's connected account, such as `gmail.new_message`.
+    check(id, onlyKeys(schedule, ['kind', 'event', 'config', 'payloadFilters']), `${where} has unknown event fields`);
+    check(id, EVENT.test(schedule.event ?? '') && schedule.event.length <= 100, `${where} needs an event such as gmail.new_message`);
+    const config = schedule.config ?? {};
+    check(
+      id,
+      isObject(config) && Object.entries(config).every(([key, value]) =>
+        key.length <= 100 && ((typeof value === 'string' && value.length <= 500) || Number.isFinite(value))),
+      `${where} config must map names to strings or numbers`,
+    );
+    const filters = schedule.payloadFilters ?? [];
+    check(
+      id,
+      Array.isArray(filters) && filters.length <= 16 && filters.every((filter) =>
+        isObject(filter) && onlyKeys(filter, ['path', 'in', 'notIn']) && isString(filter.path, 1, 200) &&
+        ['in', 'notIn'].every((list) => filter[list] === undefined ||
+          (Array.isArray(filter[list]) && filter[list].length <= 50 && filter[list].every((value) => isString(value, 1, 500))))),
+      `${where} has invalid payloadFilters`,
+    );
   } else {
-    check(id, false, `${where} must be a cron or interval schedule`);
+    check(id, false, `${where} must be a cron, interval or event schedule`);
   }
 }
 
@@ -135,6 +157,13 @@ function validateManifest(id, manifest) {
   const schedules = bot.schedules ?? [];
   check(id, Array.isArray(schedules) && schedules.length <= 64, 'at most 64 schedules');
   schedules.forEach((routine) => validateSchedule(id, routine));
+  // An event routine wakes on an integration, so the template must ask for it.
+  const providers = new Set(requirements.map((item) => item.provider));
+  for (const routine of schedules) {
+    if (routine?.schedule?.kind !== 'event') continue;
+    const provider = String(routine.schedule.event ?? '').split('.')[0];
+    check(id, providers.has(provider), `schedule "${routine.key}" uses ${provider}, so list it in requirements`);
+  }
   check(id, unique(schedules.map((routine) => routine.key)), 'schedule keys must be unique');
 }
 
