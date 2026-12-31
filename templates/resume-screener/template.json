@@ -1,0 +1,22 @@
+{
+  "author": {
+    "name": "Vita Chen",
+    "github": "VitaChen1109"
+  },
+  "official": false,
+  "category": "Productivity",
+  "avatar": "08-socrates.svg",
+  "summary": "Screens emailed job applications against your criteria: a score, evidence and open questions for each, so you read fewer one by one.",
+  "highlights": [
+    "Paste a job description and I'll draft your criteria and scoring",
+    "Every resume I can read gets a score, the lines behind it and what to watch for",
+    "See results in the chat, or keep them in a sheet, Notion or another connected tool",
+    "You pick how often to check; with Gmail, new mail can also be screened, about 15 minutes late"
+  ],
+  "examples": [
+    "We're hiring. Here's the job description, list the criteria.",
+    "I haven't written a job description yet. Ask me a few things.",
+    "Check for new resumes every morning.",
+    "I want to add one more must-have."
+  ]
+}
